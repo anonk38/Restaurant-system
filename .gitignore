@@ -1,0 +1,15 @@
+# Database, secrets, caches
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+data/secret.key
+secret.key
+.env
+__pycache__/
+*.pyc
+venv/
+.venv/
+# User uploads (photos/logos) - remove this line if you want to keep them in git
+static/uploads/*
+!static/uploads/.gitkeep

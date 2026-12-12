@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FAF7F2">
+<meta name="csrf-token" content="{{ csrf_token }}">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="{{ url_for('static', filename='icon.svg') }}" type="image/svg+xml">
+<title>Dashboard</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}?v=1">
+</head>
+<body data-view="{{ view }}" data-role="{{ user.role }}" data-uname="{{ user.name }}">
+<div class="app">
+  <header class="topbar" id="topbar">
+    <a class="brand" href="/" data-nav>
+      <span id="brandBadge" class="brand-badge">G</span>
+      <span class="nm"><span id="brandName">Ghoroa Restaurant</span><small id="brandSub" class="hide"></small></span>
+    </a>
+    <div class="tb-actions">
+      <span id="syncDot" class="sync" title="Online"></span>
+      <button class="icon-btn" data-act="goNotices" aria-label="Notifications" id="bellBtn"></button>
+      <a class="icon-btn" id="bookBtn" href="#" target="_blank" rel="noopener" aria-label="Digital menu book"></a>
+      <button class="icon-btn" data-act="alertsModal" aria-label="Alerts" id="alertBtn"></button>
+      <button class="icon-btn" data-act="moreSheet" aria-label="More" id="moreBtn"></button>
+    </div>
+  </header>
+  <nav class="side" id="side" aria-label="Main"></nav>
+  <div class="main">
+    <main id="view" class="page" tabindex="-1"></main>
+  </div>
+  <nav class="bnav" id="bnav" aria-label="Main"></nav>
+  <a class="wa-fab hide" id="waFab" target="_blank" rel="noopener" aria-label="WhatsApp"></a>
+</div>
+<div id="modal-root"></div>
+<div id="confirm-root"></div>
+<div id="toasts" aria-live="polite"></div>
+<script src="{{ url_for('static', filename='js/qr.js') }}?v=1"></script>
+<script src="{{ url_for('static', filename='js/core.js') }}?v=1"></script>
+<script src="{{ url_for('static', filename='js/views1.js') }}?v=1"></script>
+<script src="{{ url_for('static', filename='js/views2.js') }}?v=1"></script>
+<script src="{{ url_for('static', filename='js/views3.js') }}?v=1"></script>
+<script src="{{ url_for('static', filename='js/boot.js') }}?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FAF7F2">
+<title>Sign in · {{ name }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body class="login-body">
+<main class="login-card">
+  <div class="login-brand">
+    {% if logo %}<img class="brand-badge brand-img" src="{{ logo }}" alt="">{% else %}<span class="brand-badge">{{ name[:1]|upper }}</span>{% endif %}
+    <h1>{{ name }}</h1>
+    <p>Sign in to your dashboard</p>
+  </div>
+  {% if error %}<div class="alert-bar" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" action="/login" autocomplete="on">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label class="fld"><span>Login ID / email</span>
+      <input class="inp" type="text" name="email" value="{{ email }}" autocomplete="username" autocapitalize="none" required autofocus>
+    </label>
+    <label class="fld"><span>Password</span>
+      <input class="inp" type="password" name="password" autocomplete="current-password" required>
+    </label>
+    <button class="btn primary block" type="submit">Sign in</button>
+  </form>
+</main>
+</body>
+</html>
