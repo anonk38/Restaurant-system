@@ -303,6 +303,7 @@
     var k = d.kpi, root = $('#view');
     var K = function (ic, g, l, v, s, wide) { return html`<div class="kpi ${wide ? 'wide' : ''}"><span class="ico ${g ? 'g' : ''}">${I(ic)}</span><div><div class="l">${l}</div><div class="v ${g ? 'green' : ''}">${v}</div><div class="s">${s}</div></div></div>`; };
     setHtml($('#lvKpi'), html`${K('cash', true, t("Today's sales"), money(k.sales), k.bills + ' bills', true)}${K('flame', false, t('In the kitchen'), k.kitchen, 'orders in progress')}${K('bowl', false, t('Tables'), k.tables_busy + '/' + k.tables_total, 'Tables with guests')}${K('receipt', false, t('Unpaid bills'), money(k.unpaid), 'Total of open tables')}${K('clock', false, t('Average cooking time'), k.avg_cook ? Math.round(k.avg_cook) + ' min' : '—', k.orders_today + ' orders today')}`);
+    setHtml($('#lvSoon'), (d.soon && d.soon.length) ? html`<div class="info warm soonb">${I('calendar')}<div><b>Bookings coming up</b>${d.soon.map(function (b) { return html`<div class="small">${A.hm12(b.time)} · ${b.name} · ${b.party} guests · ${b.table_name ? 'Table ' + b.table_name : 'no table assigned'}${b.status === 'pending' ? ' · waiting for your OK' : ''}</div>`; })}<a href="/bookings" data-nav class="small">Open bookings</a></div></div>` : '');
     setHtml($('#lvOrders'), d.orders.length ? html`<div class="ofeed">${d.orders.map(orderCard)}</div>` : A.empty('bowl', t('No open orders right now'), 'When a guest scans the table QR and orders, it appears here at once and the bell rings.'));
     var sw = $('#qrSw'); if (sw) sw.classList.toggle('on', d.qr_orders);
   }
@@ -312,7 +313,7 @@
       setHtml(root, html`${A.page('Live floor', A.dlong(A.today()))}
         <div class="row wrap"><button class="sw on" id="qrSw" data-act="lvQr" aria-label="QR orders"></button><b class="small">${t('QR orders')}</b>
         <button class="btn" data-act="lvReport">${I('print')} ${t("Day's report")}</button>${role() !== 'kitchen' ? html`<button class="btn primary" data-act="lvNew">${I('plus')} ${t('New order')}</button>` : ''}</div>
-        <div class="kpis" id="lvKpi"></div><div id="lvOrders"></div>`);
+        <div id="lvSoon" class="mt12"></div><div class="kpis" id="lvKpi"></div><div id="lvOrders"></div>`);
       A.reloadBoot().catch(function () { });
       return liveFetch().then(liveDraw);
     },
@@ -415,7 +416,8 @@
   A.tableUrl = function (tb) { return baseUrl() + '/t/' + tb.token; };
   function tableCard(x) {
     var lbl = x.state === 'free' ? t('Free') : x.state === 'calling' ? (x.call_kind === 'bill' ? 'Wants the bill' : 'Calling waiter') : x.state === 'unpaid' ? 'Unpaid ' + money(x.unpaid) : 'Guests · ' + money(x.unpaid);
-    return html`<button class="tcard ${x.state}" data-act="tbOpen" data-t="${x.id}"><span class="n">${x.name}<small>${I('seat')}${x.seats}</small></span><span class="st">${lbl}</span></button>`;
+    var rv = x.resv ? html`<span class="resv">${I('calendar')} ${A.hm12(x.resv.time)} · ${x.resv.name}</span>` : '';
+    return html`<button class="tcard ${x.state} ${x.resv ? 'booked' : ''}" data-act="tbOpen" data-t="${x.id}"><span class="n">${x.name}<small>${I('seat')}${x.seats}</small></span>${rv}<span class="st">${lbl}</span></button>`;
   }
   function tbDraw(d) { A.boot.tables = d.tables; setHtml($('#tbGrid'), d.tables.length ? html`<div class="tgrid">${d.tables.map(tableCard)}</div>` : A.empty('qr', 'No tables yet', 'Add your tables — each gets its own QR code.')); }
   function tbFetch() { return A.load('tables', '/api/tables').then(function (d) { return d; }); }
@@ -436,6 +438,7 @@
       var url = A.tableUrl(tb);
       var m = A.modal({
         title: 'Table ' + tb.name, body: html`<div class="row wrap"><span class="chip ${tb.state === 'free' ? '' : 'new'}">${tb.state === 'free' ? t('Free') : tb.state === 'calling' ? t('Calling') : 'Guests seated'}</span><span class="small muted">${tb.seats} seats</span></div>
+        ${tb.resv ? html`<div class="info warm mt12">${I('calendar')}<span>Booked at <b>${A.hm12(tb.resv.time)}</b> for <b>${tb.resv.name}</b> (${tb.resv.party} guests, <a href="tel:${tb.resv.phone}">${tb.resv.phone}</a>)${tb.state === 'free' ? '' : ' — this table is busy now, please plan ahead'}</span></div>` : ''}
         ${tb.state === 'calling' ? html`<div class="info warm mt12 row sp"><span>${tb.call_kind === 'bill' ? 'The guest asked for the bill' : 'The guest is calling the waiter'}</span><button class="btn sm" data-act="tbDismiss" data-t="${id}">Done</button></div>` : ''}
         ${orders.length ? html`<div class="stack mt12">${orders.map(function (o) { return html`<div class="ocard" data-act="lvOpen" data-r="${ref(o)}"><div class="top"><span class="tag">#${o.ticket_no}</span>${statusChip(o)}</div><div class="foot"><span class="small muted">${o.items.length} dish(es)</span><b>${money(o.total)}</b></div></div>`; })}</div>` : ''}
         <div class="row wrap mt12">${role() !== 'kitchen' ? html`<button class="btn primary" data-act="tbNew" data-t="${id}">${I('plus')} Start new order</button>` : ''}</div>

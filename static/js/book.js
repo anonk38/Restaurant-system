@@ -227,7 +227,7 @@
       api('POST', '/api/public/rate', { public_id: track, dishes: A_R.dishes, service: A_R.service, comment: $('#rC').value }).then(function () { lss('rated:' + track, '1'); closeSheet(); toast(t('thanks')); track = ''; lss('trk:' + (TOKEN || SLUG), ''); A_T = null; drawTrack(); }).catch(function (er) { $('#rE').innerHTML = '<div class="err">' + esc(er.message) + '</div>'; });
     }
     else if (a === 'book') bookSheet();
-    else if (a === 'bookgo') api('POST', '/api/public/booking', { slug: SLUG, name: $('#bN').value, phone: $('#bP').value, date: $('#bD').value, time: $('#bT').value, party: $('#bG').value, notes: $('#bNote').value }).then(function () { closeSheet(); toast(t('bookok')); }).catch(function (er) { $('#bE').innerHTML = '<div class="err">' + esc(er.message) + '</div>'; });
+    else if (a === 'bookgo') (lss('gname', $('#bN').value), lss('gmob', $('#bP').value), api('POST', '/api/public/booking', { slug: SLUG, name: $('#bN').value, phone: $('#bP').value, date: $('#bD').value, time: $('#bT').value, party: $('#bG').value, notes: $('#bNote').value })).then(function () { closeSheet(); toast(t('bookok')); }).catch(function (er) { $('#bE').innerHTML = '<div class="err">' + esc(er.message) + '</div>'; });
   });
   function keepFields() { ['cName', 'cMob', 'cAddr'].forEach(function (k) { var f = $('#' + k); if (f) lss({ cName: 'gname', cMob: 'gmob', cAddr: 'gaddr' }[k], f.value); }); }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); else if (e.key === 'ArrowRight' && !$('#bkSheet').innerHTML) setPage(cur + 1, 1); else if (e.key === 'ArrowLeft' && !$('#bkSheet').innerHTML) setPage(cur - 1, -1); });

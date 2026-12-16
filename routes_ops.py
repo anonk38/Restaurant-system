@@ -55,6 +55,12 @@ def bootstrap():
 @login_required
 def pulse():
     bid = branch_id()
+    for b in soon_bookings(bid, before=30, after=0):
+        if b["status"] == "confirmed" and not row("SELECT 1 FROM notifications WHERE branch_id=? AND ref_type='booking_soon' AND ref_id=?", (bid, b["id"])):
+            notify("booking", "Booking soon · %s at %s" % (b["name"], b["time"]),
+                   "%d guests%s — keep the table ready" % (b["party"], (" · Table " + b["table_name"]) if b["table_name"] else " · no table assigned yet"),
+                   "booking_soon", b["id"], bid)
+            commit()
     r = row("SELECT COUNT(*) c FROM orders WHERE branch_id=? AND pay_status='open' AND status='new' AND merged_into IS NULL", (bid,))
     calls = row("SELECT COUNT(*) c FROM dtables WHERE branch_id=? AND (call_waiter=1 OR call_bill=1)", (bid,))["c"]
     unread = row("SELECT COUNT(*) c FROM notifications WHERE branch_id=? AND seen=0%s" %
@@ -65,8 +71,38 @@ def pulse():
 
 
 # ================================================================ tables
+def soon_bookings(bid, before=120, after=30):
+    """Today's pending/confirmed bookings starting from `after` minutes ago up to `before` minutes ahead."""
+    n = now_dt()
+    td, lo, hi = n.strftime("%Y-%m-%d"), (n - timedelta(minutes=after)).strftime("%H:%M"), (n + timedelta(minutes=before)).strftime("%H:%M")
+    if lo > hi:  # window crosses midnight: keep it simple, show the rest of today
+        hi = "23:59"
+    return rows("SELECT b.id,b.name,b.phone,b.time,b.party,b.status,b.table_id,t.name table_name FROM bookings b "
+                "LEFT JOIN dtables t ON t.id=b.table_id WHERE b.branch_id=? AND b.date=? AND b.status IN ('pending','confirmed') "
+                "AND b.time>=? AND b.time<=? ORDER BY b.time", (bid, td, lo, hi))
+
+
+def table_clash(bid, table_id, date, hhmm, skip_id=0):
+    """Another live booking for this table within 90 minutes of the given time?"""
+    try:
+        h, m = int(hhmm[:2]), int(hhmm[3:5])
+    except Exception:
+        return None
+    mins = h * 60 + m
+    for b in rows("SELECT id,name,time FROM bookings WHERE branch_id=? AND table_id=? AND date=? AND status IN ('pending','confirmed') AND id!=?",
+                  (bid, table_id, date, skip_id)):
+        try:
+            bm = int(b["time"][:2]) * 60 + int(b["time"][3:5])
+        except Exception:
+            continue
+        if abs(bm - mins) < 90:
+            return b
+    return None
+
+
 def tables_payload(bid):
     out = []
+    soon = soon_bookings(bid)
     open_orders = rows(
         "SELECT id,table_id,status,total,ticket_no FROM orders o WHERE branch_id=? AND " + ACTIVE + " AND table_id IS NOT NULL",
         (bid,))
@@ -82,6 +118,8 @@ def tables_payload(bid):
         t["unpaid"] = round(sum(o["total"] for o in oo), 2)
         t["orders"] = [o["id"] for o in oo]
         t["call_kind"] = "bill" if t["call_bill"] else ("waiter" if t["call_waiter"] else "")
+        rv = [b for b in soon if b["table_id"] == t["id"]]
+        t["resv"] = rv[0] if rv else None
         out.append(t)
     return out
 
@@ -278,7 +316,7 @@ def live():
             "unpaid": round(sum(o["total"] for o in orders if o["table_id"]), 2),
             "avg_cook": round(cook["a"], 1) if cook["a"] else None, "orders_today": today_n,
         },
-        "orders": orders, "tables": tables,
+        "orders": orders, "tables": tables, "soon": soon_bookings(bid),
         "new_count": sum(1 for o in orders if o["status"] == "new"),
         "unread": row("SELECT COUNT(*) c FROM notifications WHERE branch_id=? AND seen=0", (bid,))["c"],
         "server_time": now(),
@@ -690,6 +728,10 @@ def bookings_add():
     if not valid_date(d.get("date", "")):
         return api_error("Choose a date")
     tid = intval(d.get("table_id")) or None
+    if tid:
+        c = table_clash(branch_id(), tid, d["date"], clean(d.get("time"), 5) or "19:00")
+        if c:
+            return api_error("That table is already booked at %s for %s — pick another table or time" % (c["time"], c["name"]))
     bid = run("INSERT INTO bookings(branch_id,name,phone,email,date,time,party,table_id,notes,status,source,created_at) "
               "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
               (branch_id(), nm, ph, clean(d.get("email"), 80), d["date"], clean(d.get("time"), 5) or "19:00",
@@ -710,7 +752,12 @@ def bookings_status(bid_):
     if st in ("confirmed", "seated", "cancelled"):
         run("UPDATE bookings SET status=? WHERE id=?", (st, bid_))
     if "table_id" in d:
-        run("UPDATE bookings SET table_id=? WHERE id=?", (intval(d.get("table_id")) or None, bid_))
+        tid = intval(d.get("table_id")) or None
+        if tid:
+            c = table_clash(branch_id(), tid, b["date"], b["time"], bid_)
+            if c:
+                return api_error("Table is already booked at %s for %s — pick another table" % (c["time"], c["name"]))
+        run("UPDATE bookings SET table_id=? WHERE id=?", (tid, bid_))
     commit()
     return jsonify({"ok": True})
 

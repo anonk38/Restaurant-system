@@ -296,3 +296,8 @@ body.kds .bnav{background:#1E1B18;border-color:#2a2622}
   .topbar,.bnav,.side,.wa-fab,#toasts,.mback{display:none!important}
   body{background:#fff}
 }
+
+.tcard .resv{font-size:12px;font-weight:700;color:#8a5a00;background:#FFF3D6;border-radius:8px;padding:3px 7px;display:inline-flex;gap:4px;align-items:center;align-self:flex-start;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tcard .resv svg{width:12px;height:12px;flex:none}
+.tcard.booked{border-color:#E0A526;border-style:dashed}
+.soonb{display:flex;gap:10px;align-items:flex-start}.soonb svg{width:20px;height:20px;flex:none;margin-top:2px}.soonb b{display:block;margin-bottom:2px}

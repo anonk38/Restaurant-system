@@ -1,10 +1,18 @@
 # Restaurant System — Management, QR Flip-Book Menu, Kitchen Display & POS
-**Current version: 2.1**
+**Current version: 2.2**
 
 One small Flask app: live floor, kitchen display (KDS), POS billing with 80mm/58mm thermal print, tables & QR ordering, stock & recipes, accounts, staff, branches, coupons, ratings, offline mode — and a customer flip-book menu. No paid plans, no locked features. No Node, no build step.
 
 ## What's new — version history
-**Version 2.1** (latest)
+**Version 2.2** (latest) — table booking now really reserves the table
+- Table cards (Tables & QR) show a dashed amber **"Booked 7:30 PM · Rafi"** tag for bookings in the next 2 hours, so nobody gives that table away. Tapping the table shows the guest's name, phone and party size.
+- Live floor shows a **"Bookings coming up"** box with every pending/confirmed booking due soon (and which ones still have no table assigned or wait for your OK).
+- A bell notification **"Booking soon"** arrives 30 minutes before a confirmed booking.
+- **Double-booking protection:** a table cannot be given to two bookings within 90 minutes of each other.
+- Customer menu: after booking a table, the guest's name and mobile are remembered, so the order form is pre-filled.
+- Files changed: `routes_ops.py`, `static/js/views1.js`, `static/js/book.js`, `static/css/app.css`, `README.md`.
+
+**Version 2.1**
 - Added `menu-import/Restaurant-System-Menu-Import.csv`: the full menu (122 dishes, 10 categories, English + Bangla, prices and food cost) ready for *Dashboard → Menu → Upload File*. Uploading twice is safe — duplicates are skipped.
 - README rewritten with this version history and clearer update steps.
 - No code changes: you only need to add the new CSV file and the README to GitHub.
@@ -85,6 +93,7 @@ Notes: the database (`data/restaurant.db`) and secret key stay on the server and
 - **Tables & QR:** print each table's QR; guests scan, browse the flip-book, order, call the waiter, track status, rate.
 - **Website & domain:** shows the public link `/s/<name>`, the view-only link `?view=1`, and the custom-domain steps (CNAME to your host).
 - **Printing:** Settings → paper 80mm or 58mm. Bills and kitchen slips print through the browser dialog.
+- **Table booking:** take phone bookings in *Table bookings* (or confirm online requests) and **assign a table**. Reserved tables show a Booked tag on Tables & QR and a reminder appears 30 minutes before. When the guest arrives press **Seated**. Bookings do not lock the QR menu — the waiter decides.
 - **Offline mode:** orders taken without internet are queued on the device and sync when it is back.
 - **Daily e-mail:** Tasks tab → schedule `python3 /home/<username>/ghoroa/daily_summary.py` (needs SMTP env vars).
 - **Roles:** owner (all), manager (all except accounts/team/branches), waiter, kitchen — enforced on the server.
