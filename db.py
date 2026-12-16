@@ -233,5 +233,7 @@ def init_db():
                 "INSERT INTO dtables(branch_id,name,seats,token,sort) VALUES(?,?,?,?,?)",
                 (bid, str(i), 4, new_token(), i),
             )
+        from seed_menu import seed_menu
+        seed_menu(conn, bid)
     conn.commit()
     conn.close()

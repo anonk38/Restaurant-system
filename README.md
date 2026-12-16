@@ -1,4 +1,4 @@
-# Ghoroa Restaurant — Management, QR Flip-Book Menu, Kitchen Display & POS
+# Restaurant System — Management, QR Flip-Book Menu, Kitchen Display & POS (v2)
 
 One small Flask app: live floor, kitchen display (KDS), POS billing with 80mm/58mm thermal print, tables & QR ordering, stock & recipes, accounts, staff, branches, coupons, ratings, offline mode — and a customer flip-book menu. No paid plans, no locked features. No Node, no build step.
 
@@ -12,6 +12,7 @@ ghoroa/
 ├── routes_ops.py       # orders, tables, kitchen, cash (API)
 ├── routes_biz.py       # menu, stock, accounts, staff, team, settings (API)
 ├── routes_public.py    # customer menu / QR ordering (API)
+├── seed_menu.py        # 122 default dishes (10 sections, English + Bangla) loaded on first run
 ├── daily_summary.py    # optional e-mail summary (scheduled task)
 ├── requirements.txt    # Flask, Werkzeug
 ├── templates/          # base.html, login.html, menu_book.html, error.html
@@ -24,6 +25,7 @@ ghoroa/
 pip install -r requirements.txt
 python app.py        # http://127.0.0.1:5000
 ```
+The first run also loads a ready-made menu of 122 dishes with Bangla names and prices (edit anytime in *Menu*).
 First login: **admin@ghorua.com / admin123** — change it in *Team* straight away.
 
 ## Deploy on PythonAnywhere (beginner steps)
