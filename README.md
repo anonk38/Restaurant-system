@@ -1,6 +1,27 @@
-# Restaurant System — Management, QR Flip-Book Menu, Kitchen Display & POS (v2)
+# Restaurant System — Management, QR Flip-Book Menu, Kitchen Display & POS
+**Current version: 2.1**
 
 One small Flask app: live floor, kitchen display (KDS), POS billing with 80mm/58mm thermal print, tables & QR ordering, stock & recipes, accounts, staff, branches, coupons, ratings, offline mode — and a customer flip-book menu. No paid plans, no locked features. No Node, no build step.
+
+## What's new — version history
+**Version 2.1** (latest)
+- Added `menu-import/Restaurant-System-Menu-Import.csv`: the full menu (122 dishes, 10 categories, English + Bangla, prices and food cost) ready for *Dashboard → Menu → Upload File*. Uploading twice is safe — duplicates are skipped.
+- README rewritten with this version history and clearer update steps.
+- No code changes: you only need to add the new CSV file and the README to GitHub.
+
+**Version 2**
+- New `seed_menu.py`: a ready-made menu of 122 dishes (Starters, Soups & salads, Rice & biryani, Fish & meat, Bhorta & vegetables, Bread & kebab, Chinese, Fast food, Drinks, Sweets) with Bangla names and prices, loaded automatically when the database is first created.
+- `db.py` updated to load that menu on first run.
+- Project renamed to **Restaurant System**.
+
+**Version 1**
+- First full release: live floor, kitchen display, tables & QR ordering, POS billing with 80mm/58mm printing, order book, bookings, cash closing, menu, stock & recipes, accounts, staff & attendance, team, branches, guests & coupons, ratings, website & domain, settings, offline mode, video guide, and the customer flip-book menu (`/s/<name>`, `/t/<token>`). English / বাংলা, no paywalls, role-based access.
+
+## How to update to a new version
+1. Unzip the new `Restaurant-System-vX.zip`. The version history above tells you which files changed.
+2. Upload only the changed files to GitHub (or everything — it is safe).
+3. PythonAnywhere → Bash: `cd restaurant-system && git pull` → Web tab → **Reload**.
+4. Your data (`data/restaurant.db`) is never touched by an update.
 
 ## Project tree
 ```
@@ -13,6 +34,7 @@ ghoroa/
 ├── routes_biz.py       # menu, stock, accounts, staff, team, settings (API)
 ├── routes_public.py    # customer menu / QR ordering (API)
 ├── seed_menu.py        # 122 default dishes (10 sections, English + Bangla) loaded on first run
+├── menu-import/        # ready-to-upload menu CSV (Dashboard → Menu → Upload File)
 ├── daily_summary.py    # optional e-mail summary (scheduled task)
 ├── requirements.txt    # Flask, Werkzeug
 ├── templates/          # base.html, login.html, menu_book.html, error.html
